@@ -1,0 +1,33 @@
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Archivos compilados de Python y caché
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Variables de entorno y secretos
+.env
+.env.local
+
+# Bases de datos locales
+*.db
+*.sqlite3
+*.db-wal
+*.db-shm
+backups/
+
+# Testing y linters
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Editores
+.vscode/
+.idea/
+26.3
