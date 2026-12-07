@@ -2,6 +2,7 @@
 .venv/
 venv/
 env/
+.env
 
 # Archivos compilados de Python y caché
 __pycache__/
