@@ -1,8 +1,8 @@
 from datetime import date, datetime
 import tkinter as tk
 from tkinter import ttk
+from tkinter import messagebox
 from gestor_fechas.ui.ventana_resumen import VentanaResumenTurnos
-from gestor_fechas.services.main_service import AgendaService
 from gestor_fechas.ui.ventana_turno import VentanaTurno
 
 from gestor_fechas.utils.date_helpers import (
@@ -13,20 +13,27 @@ from gestor_fechas.utils.date_helpers import (
 )
 
 class CalendarioApp(tk.Tk):
-    def __init__(self):
+    def __init__(self, agenda_service,auth_service,on_logout,dias_iniciales=None):
         super().__init__()
+        
+        self.protocol("WM_DELETE_WINDOW", self.destroy)
+
         self.title("Sistema de Gestión de Fechas — Turnos de Trenzas")
         self.geometry("850x600")
         self.configure(bg="#f4f6f9")
 
         style = ttk.Style(self)
         style.theme_use("clam")
-
-        self.agenda_service = AgendaService()
+        
+        self.agenda_service = agenda_service
+        self.auth_service = auth_service
+        self.on_logout = on_logout
 
         hoy = datetime.now()
         self.mes_var = tk.StringVar(value=MESES[hoy.month - 1])
         self.anio_var = tk.IntVar(value=hoy.year)
+        
+        self.dias_iniciales = dias_iniciales
 
         self._construir_barra_superior()
         self._construir_contenedor_calendario()
@@ -67,6 +74,19 @@ class CalendarioApp(tk.Tk):
             command=self._abrir_resumen_turnos,
         ).pack(side=tk.LEFT, padx=10)
         
+        tk.Button(
+            frame_top,
+            text="Cerrar sesión",
+            bg="#c0392b",
+            fg="white",
+            font=("Segoe UI", 9, "bold"),
+            relief="flat",
+            padx=12,
+            pady=6,
+            cursor="hand2",
+            command=self._cerrar_sesion,
+        ).pack(side=tk.LEFT, padx=5)
+        
         combo_mes.bind(
             "<<ComboboxSelected>>",
             lambda e: self.actualizar_calendario()
@@ -82,6 +102,7 @@ class CalendarioApp(tk.Tk):
             font=("Segoe UI", 10),
         )
         combo_anio.pack(side=tk.RIGHT)
+        
         combo_anio.bind(
             "<<ComboboxSelected>>",
             lambda e: self.actualizar_calendario()
@@ -120,9 +141,14 @@ class CalendarioApp(tk.Tk):
         anio_num = int(self.anio_var.get())
 
         semanas = obtener_matriz_mes(anio_num, mes_num)
-        dias_con_turno = self.agenda_service.dias_programados_en_mes(
-            anio_num, mes_num
-        )
+        if self.dias_iniciales is not None:
+            dias_con_turno = self.dias_iniciales
+            self.dias_iniciales = None
+        else:
+            dias_con_turno = self.agenda_service.dias_programados_en_mes(
+                anio_num,
+                mes_num
+            )
 
         for fila_idx, semana in enumerate(semanas, start=1):
             self.frame_cal.rowconfigure(fila_idx, weight=1, uniform="semanas")
@@ -175,6 +201,27 @@ class CalendarioApp(tk.Tk):
         
     def _abrir_resumen_turnos(self):
         VentanaResumenTurnos(
-			parent=self,
-			service=self.agenda_service,
-		)
+            parent=self,
+            service=self.agenda_service,
+        )
+        
+    def _cerrar_sesion(self):
+        confirmar = messagebox.askyesno(
+            "Cerrar sesión",
+            "¿Estás seguro de que querés cerrar sesión?"
+        )
+
+        if not confirmar:
+            return
+
+        try:
+            self.auth_service.cerrar_sesion()
+            self.destroy()
+            self.on_logout()
+
+        except Exception:
+            messagebox.showerror(
+                "Error",
+                "No se pudo cerrar la sesión. "
+                "Intentá nuevamente."
+            )
