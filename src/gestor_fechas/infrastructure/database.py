@@ -85,7 +85,7 @@ class Database:
 					id TEXT PRIMARY KEY,
 					nombre TEXT NOT NULL,
 					numero TEXT NOT NULL,
-					tipo_trenzas TEXT NOT NULL,
+ 					tipo_trenzas TEXT NOT NULL,
 					precio REAL NOT NULL,
 					hora TEXT NOT NULL,
 					fecha TEXT NOT NULL
