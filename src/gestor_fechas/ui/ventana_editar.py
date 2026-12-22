@@ -1,8 +1,7 @@
 import tkinter as tk
 from tkinter import messagebox, ttk
 from gestor_fechas.core.models import Turno
-from gestor_fechas.services.main_service import AgendaService, HORARIOS_DISPONIBLES
-
+from gestor_fechas.services.agenda_service import AgendaService, HORARIOS_DISPONIBLES
 
 class VentanaEditarTurno(tk.Toplevel):
 	"""Ventana para modificar parcialmente un turno existente."""
@@ -19,6 +18,13 @@ class VentanaEditarTurno(tk.Toplevel):
 		self.configure(bg="#f4f6f9")
 		self.transient(parent)
 		self.grab_set()
+
+		self.update_idletasks()
+
+		ancho,alto = 460, 390
+		x = (self.winfo_screenwidth() - ancho) // 2
+		y = (self.winfo_screenheight() - alto) // 2
+		self.geometry(f"{ancho}x{alto}+{x}+{y}")
 
 		self._construir_ui()
 
@@ -230,7 +236,24 @@ class VentanaEditarTurno(tk.Toplevel):
 			self.turno.hora = hora_validada
 
 		# Actualizar servicio y tabla
-		self.service.editar_turno(self.turno)
+		try:
+			actualizado = self.service.editar_turno(self.turno)
+		except Exception as error:
+			messagebox.showerror(
+				"Error al actualizar",
+				f"No se pudo actualizar el turno:\n{error}",
+				parent=self
+			)
+			return
+
+		if not actualizado:
+			messagebox.showerror(
+				"Turno no actualizado",
+				"No se encontró el turno o no tenés permisos para modificarlo.",
+				parent=self
+			)
+			return
+
 		self.on_guardado()
 
 		messagebox.showinfo(

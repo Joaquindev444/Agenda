@@ -22,6 +22,13 @@ class CalendarioApp(tk.Tk):
         self.geometry("850x600")
         self.configure(bg="#f4f6f9")
 
+        self.update_idletasks()
+
+        ancho,alto = 850, 600
+        x = (self.winfo_screenwidth() - ancho) // 2
+        y = (self.winfo_screenheight() - alto) // 2
+        self.geometry(f"{ancho}x{alto}+{x}+{y}")
+
         style = ttk.Style(self)
         style.theme_use("clam")
         

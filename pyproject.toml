@@ -7,6 +7,10 @@ name = "gestor_fechas"
 version = "0.1.0"
 description = "Sistema de gestión de fechas"
 requires-python = ">=3.10"
+dependencies = [
+    "python-dotenv>=1.0",
+    "supabase>=2.0",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

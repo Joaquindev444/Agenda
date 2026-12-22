@@ -10,6 +10,13 @@ class VentanaCarga(tk.Tk):
 		self.resizable(False, False)
 		self.configure(bg="#f4f6f9")
 
+		self.update_idletasks()
+
+		ancho,alto = 350, 160
+		x = (self.winfo_screenwidth() - ancho) // 2
+		y = (self.winfo_screenheight() - alto) // 2
+		self.geometry(f"{ancho}x{alto}+{x}+{y}")
+
 		self.protocol("WM_DELETE_WINDOW", self.destroy)
 
 		contenedor = tk.Frame(

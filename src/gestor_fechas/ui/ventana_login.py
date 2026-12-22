@@ -1,4 +1,3 @@
-
 import tkinter as tk
 from tkinter import ttk, messagebox
 
@@ -18,6 +17,13 @@ class VentanaLogin(tk.Tk):
         self.geometry("400x450")
         self.resizable(False, False)
         self.configure(bg="#f4f6f9")
+
+        self.update_idletasks()
+
+        ancho,alto = 400, 450
+        x = (self.winfo_screenwidth() - ancho) // 2
+        y = (self.winfo_screenheight() - alto) // 2
+        self.geometry(f"{ancho}x{alto}+{x}+{y}")
 
         self._construir_ui()
 

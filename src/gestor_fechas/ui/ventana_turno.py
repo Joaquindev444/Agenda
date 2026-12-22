@@ -2,7 +2,7 @@ from datetime import date
 import tkinter as tk
 from tkinter import messagebox, ttk
 from gestor_fechas.core.models import Turno
-from gestor_fechas.services.main_service import AgendaService, HORARIOS_DISPONIBLES
+from gestor_fechas.services.agenda_service import AgendaService, HORARIOS_DISPONIBLES
 from gestor_fechas.ui.ventana_tabla import VentanaTablaTurnos
 
 
@@ -23,6 +23,13 @@ class VentanaTurno(tk.Toplevel):
         self.configure(bg="#f4f6f9")
         self.transient(parent)
         self.grab_set()
+
+        self.update_idletasks()
+
+        ancho,alto = 420, 340
+        x = (self.winfo_screenwidth() - ancho) // 2
+        y = (self.winfo_screenheight() - alto) // 2
+        self.geometry(f"{ancho}x{alto}+{x}+{y}")
 
         self._construir_ui()
 
@@ -174,7 +181,16 @@ class VentanaTurno(tk.Toplevel):
             hora=hora_validada,
             fecha=self.fecha_sel,
         )
-        self.service.agregar_turno(turno)
+
+        try:
+            self.service.agregar_turno(turno)
+        except Exception as error:
+            messagebox.showerror(
+                "Error al guardar",
+                f"No se pudo guardar el turno:\n{error}",
+                parent=self,
+            )
+            return
 
         self.entry_nombre.delete(0, tk.END)
         self.entry_numero.delete(0, tk.END)

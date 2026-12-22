@@ -2,9 +2,8 @@ from datetime import date
 import tkinter as tk
 from tkinter import messagebox, ttk
 from gestor_fechas.core.models import Turno
-from gestor_fechas.services.main_service import AgendaService
+from gestor_fechas.services.agenda_service import AgendaService
 from gestor_fechas.ui.ventana_editar import VentanaEditarTurno
-
 
 class VentanaTablaTurnos(tk.Toplevel):
     """Ventana amplia con tabla tipo SQL y acciones de Editar / Eliminar."""
@@ -27,6 +26,11 @@ class VentanaTablaTurnos(tk.Toplevel):
         self.geometry("820x460")
         self.configure(bg="#f4f6f9")
         self.transient(parent)
+    
+        ancho,alto = 820, 460
+        x = (self.winfo_screenwidth() - ancho) // 2
+        y = (self.winfo_screenheight() - alto) // 2
+        self.geometry(f"{ancho}x{alto}+{x}+{y}")
 
         self._construir_ui(titulo_ventana)
         self.refrescar_tabla()
@@ -184,7 +188,24 @@ class VentanaTablaTurnos(tk.Toplevel):
         if not confirmar:
             return
 
-        self.service.eliminar_turno(turno.id)
+        try:
+            eliminado = self.service.eliminar_turno(turno.id)
+        except Exception as error:
+            messagebox.showerror(
+                "Error al eliminar",
+                f"No se pudo eliminar el turno:\n{error}",
+                parent=self,
+            )
+            return
+
+        if not eliminado:
+            messagebox.showerror(
+                "Turno no eliminado",
+                "No se encontró el turno o no tenés permisos para eliminarlo.",
+                parent=self,
+            )
+            return
+
         self.refrescar_tabla()
         if self.on_cambio:
             self.on_cambio()

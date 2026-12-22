@@ -1,7 +1,7 @@
 
 import tkinter as tk
 from tkinter import ttk
-from gestor_fechas.services.main_service import AgendaService
+from gestor_fechas.services.agenda_service import AgendaService
 from gestor_fechas.utils.date_helpers import MESES
 
 
@@ -18,6 +18,13 @@ class VentanaResumenTurnos(tk.Toplevel):
 		self.minsize(600, 400)
 		self.configure(bg="#f4f6f9")
 		self.transient(parent)
+
+		self.update_idletasks()
+
+		ancho,alto = 650, 400
+		x = (self.winfo_screenwidth() - ancho) // 2
+		y = (self.winfo_screenheight() - alto) // 2
+		self.geometry(f"{ancho}x{alto}+{x}+{y}")
 
 		self._construir_ui()
 		self._cargar_datos()

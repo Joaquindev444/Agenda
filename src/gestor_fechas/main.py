@@ -60,6 +60,7 @@ def iniciar_aplicacion():
                         parent=carga
                     )
 
+                carga.progreso.stop()
                 carga.destroy()
 
             except Empty:
